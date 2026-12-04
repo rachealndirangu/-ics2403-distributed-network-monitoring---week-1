@@ -1,0 +1,5 @@
+policy,recovered_runs,seconds_to_recover_mean,goodput_last_10s_per_s,baseline_goodput_per_s,attempts_per_call,calls_failed_pct,wasted_server_work_pct,max_queue,peak_attempts_per_s
+none,3/3,3.7,120.8,126,1.0,9.1,9.1,86,142.0
+immediate,0/3,,25.7,126,3.84,61.5,73.2,9295.0,634
+backoff+jitter,0/3,,24.1,126,3.91,61.2,74.5,9278.0,611.0
+backoff+jitter+budget,3/3,4.0,120.7,126,1.02,11.8,13.2,125.0,142.0

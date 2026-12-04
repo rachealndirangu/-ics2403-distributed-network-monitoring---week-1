@@ -15,11 +15,16 @@ Every node exposes the SAME shared address space (named objects) through read(ke
   MODE=eventual  write-UPDATE, no invalidation round: a write is applied locally and pushed asynchronously to all peers
       (last-writer-wins by (timestamp, node)); reads are always local -> fast, but may be stale for a short window.
 
+  MODE=causal    write-update like eventual, but every update carries a VECTOR CLOCK (how many writes of each node the writer had seen)
+      and a receiver holds it back until everything it causally depends on has been delivered: if you saw X and then wrote Y, nobody
+      sees Y before X. Cheaper than strong (no invalidation round, reads stay local), safer than eventual (no "reply before the question").
+
   Synchronisation: lock(key)/unlock(key) (distributed mutex held at the home) and add(key, delta) (atomic fetch-and-add
   executed at the home) give correct read-modify-write; plain read+write is NOT atomic (lost-update demo).
 
 Endpoints (client facing):  POST /read /write /add /lock /unlock    GET /stats  POST /reset  GET /state/<key>
-Endpoints (node to node):   /home_read /home_write /inv /fetch /update /home_add /home_lock /home_unlock
+Endpoints (node to node):   /home_read /home_write /inv /fetch /update /update_causal /home_add /home_lock /home_unlock
+Testing:                    POST /slow {origin, ms}  delay updates arriving from one node (an asymmetric slow link)
 Env: NODE_INDEX, PEERS "0=url0,1=url1,..." (all nodes incl. self), MODE
 """
 import threading
@@ -45,7 +50,10 @@ directory = {}                                               # key -> {"owner","
 dirlocks, cache_lock, dl = {}, threading.Lock(), threading.Lock()
 locks = {}                                                   # distributed mutex state for keys homed here: key -> holder
 lock_cv = threading.Condition()
-ops = {"read_hits": 0, "read_misses": 0, "write_hits": 0, "write_misses": 0, "invalidations_sent": 0, "invalidations_received": 0,
+delivered = [0] * N                                          # causal mode: how many writes of each node this node has applied
+pending = []                                                 # causal mode: updates held back until their dependencies arrive
+slow_from = {}                                               # origin node -> seconds to delay its updates (slow-link injection)
+ops = {"causal_held_back": 0, "causal_delivered": 0, "read_hits": 0, "read_misses": 0, "write_hits": 0, "write_misses": 0, "invalidations_sent": 0, "invalidations_received": 0,
        "fetches": 0, "updates_sent": 0, "updates_received": 0, "lock_waits": 0, "adds": 0}
 
 
@@ -179,11 +187,48 @@ def fetch():
 def update():
     d = request.get_json(force=True)
     ops["updates_received"] += 1
+    if slow_from.get(d["origin"]):
+        time.sleep(slow_from[d["origin"]])
     with cache_lock:
         c = cache.get(d["key"])
         if c is None or (d["version"], d["origin"]) > (c["version"], c.get("origin", -1)):
             cache[d["key"]] = {"state": "S", "value": d["value"], "version": d["version"], "origin": d["origin"]}
     return jsonify({"ok": True})
+
+
+@app.route("/update_causal", methods=["POST"])
+def update_causal():
+    """Causal delivery: apply an update only when every write it depends on (its vector clock) has already been applied here."""
+    m = request.get_json(force=True)
+    ops["updates_received"] += 1
+    if slow_from.get(m["origin"]):
+        time.sleep(slow_from[m["origin"]])
+    with cache_lock:
+        pending.append(m)
+        progress = True
+        while progress:
+            progress = False
+            for u in list(pending):
+                o, vc = u["origin"], u["vc"]
+                if vc[o] == delivered[o] + 1 and all(vc[j] <= delivered[j] for j in range(N) if j != o):
+                    c = cache.get(u["key"])
+                    if c is None or (u["version"], o) > (c["version"], c.get("origin", -1)):
+                        cache[u["key"]] = {"state": "S", "value": u["value"], "version": u["version"], "origin": o}
+                    delivered[o] += 1
+                    pending.remove(u)
+                    ops["causal_delivered"] += 1
+                    progress = True
+                elif u.get("held") is None:
+                    u["held"] = True
+                    ops["causal_held_back"] += 1
+    return jsonify({"ok": True})
+
+
+@app.route("/slow", methods=["POST"])
+def slow():
+    d = request.get_json(force=True)
+    slow_from[int(d["origin"])] = float(d["ms"]) / 1000.0
+    return jsonify({"ok": True, "slow_from": dict(slow_from)})
 
 
 # ------------------------------------------------------------------ client facing
@@ -198,6 +243,9 @@ def read():
     ops["read_misses"] += 1
     r = call(home_of(key), "/home_read", {"key": key, "node": IDX})
     with cache_lock:
+        cur = cache.get(key)
+        if cur is not None and cur["version"] > r["version"]:     # a newer update was pushed to us while we were asking the home: keep it
+            return jsonify({"value": cur["value"], "state": cur["state"], "hit": False})
         cache[key] = {"state": "S", "value": r["value"], "version": r["version"]}
     return jsonify({"value": r["value"], "state": "S", "hit": False})
 
@@ -206,6 +254,17 @@ def read():
 def write():
     d = request.get_json(force=True)
     key, value = d["key"], d["value"]
+    if MODE == "causal":
+        v = time.time_ns()
+        with cache_lock:
+            delivered[IDX] += 1
+            vc = list(delivered)                              # everything this node has applied so far = what this write may depend on
+            cache[key] = {"state": "S", "value": value, "version": v, "origin": IDX}
+        for i in PEERS:
+            if i != IDX:
+                ops["updates_sent"] += 1
+                threading.Thread(target=lambda i=i: _safe_causal(i, key, value, v, vc), daemon=True).start()
+        return jsonify({"ok": True, "hit": True})
     if MODE == "eventual":
         v = time.time_ns()
         with cache_lock:
@@ -226,6 +285,13 @@ def write():
     with cache_lock:
         cache[key] = {"state": "M", "value": value, "version": r["version"] + 1}
     return jsonify({"ok": True, "hit": False})
+
+
+def _safe_causal(i, key, value, v, vc):
+    try:
+        net.post(PEERS[i] + "/update_causal", {"key": key, "value": value, "version": v, "origin": IDX, "vc": vc}, timeout=5, tag="update")
+    except Exception:
+        pass
 
 
 def _safe_update(i, key, value, v):
@@ -272,6 +338,9 @@ def stats():
 def reset():
     with cache_lock:
         cache.clear()
+        pending.clear()
+        for j in range(N):
+            delivered[j] = 0
     directory.clear()
     for k in ops:
         ops[k] = 0

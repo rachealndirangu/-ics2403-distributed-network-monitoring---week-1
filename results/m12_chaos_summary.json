@@ -1,0 +1,158 @@
+{
+  "runs": [
+    {
+      "run": "control (no failures)",
+      "rep": 1,
+      "rows_in": 120000,
+      "distinct_in_object_store": 120000,
+      "distinct_in_dfs": 120000,
+      "rows_lost": 0,
+      "objects_object_store": 515,
+      "objects_dfs": 515,
+      "sender_s": 2.3,
+      "complete_s": 16.5,
+      "failures_injected": 0,
+      "dfs_datanodes_alive_end": 4,
+      "dfs_under_replicated_end": 0,
+      "dfs_re_replications": 0,
+      "archiver_write_errors_last_life": 0,
+      "dfs_write_retries_last_life": 0,
+      "archiver_last_error": null
+    },
+    {
+      "run": "control (no failures)",
+      "rep": 2,
+      "rows_in": 120000,
+      "distinct_in_object_store": 120000,
+      "distinct_in_dfs": 120000,
+      "rows_lost": 0,
+      "objects_object_store": 523,
+      "objects_dfs": 523,
+      "sender_s": 2.7,
+      "complete_s": 17.7,
+      "failures_injected": 0,
+      "dfs_datanodes_alive_end": 4,
+      "dfs_under_replicated_end": 0,
+      "dfs_re_replications": 0,
+      "archiver_write_errors_last_life": 0,
+      "dfs_write_retries_last_life": 0,
+      "archiver_last_error": null
+    },
+    {
+      "run": "control (no failures)",
+      "rep": 3,
+      "rows_in": 120000,
+      "distinct_in_object_store": 120000,
+      "distinct_in_dfs": 120000,
+      "rows_lost": 0,
+      "objects_object_store": 526,
+      "objects_dfs": 526,
+      "sender_s": 2.4,
+      "complete_s": 17.6,
+      "failures_injected": 0,
+      "dfs_datanodes_alive_end": 4,
+      "dfs_under_replicated_end": 0,
+      "dfs_re_replications": 0,
+      "archiver_write_errors_last_life": 0,
+      "dfs_write_retries_last_life": 0,
+      "archiver_last_error": null
+    },
+    {
+      "run": "chaos game day",
+      "rep": 1,
+      "rows_in": 120000,
+      "distinct_in_object_store": 120000,
+      "distinct_in_dfs": 120000,
+      "rows_lost": 0,
+      "objects_object_store": 597,
+      "objects_dfs": 597,
+      "sender_s": 2.8,
+      "complete_s": 22.1,
+      "failures_injected": 4,
+      "dfs_datanodes_alive_end": 2,
+      "dfs_under_replicated_end": 0,
+      "dfs_re_replications": 11,
+      "archiver_write_errors_last_life": 0,
+      "dfs_write_retries_last_life": 133,
+      "archiver_last_error": null
+    },
+    {
+      "run": "chaos game day",
+      "rep": 2,
+      "rows_in": 120000,
+      "distinct_in_object_store": 120000,
+      "distinct_in_dfs": 120000,
+      "rows_lost": 0,
+      "objects_object_store": 556,
+      "objects_dfs": 556,
+      "sender_s": 2.4,
+      "complete_s": 20.1,
+      "failures_injected": 4,
+      "dfs_datanodes_alive_end": 2,
+      "dfs_under_replicated_end": 0,
+      "dfs_re_replications": 23,
+      "archiver_write_errors_last_life": 0,
+      "dfs_write_retries_last_life": 119,
+      "archiver_last_error": null
+    },
+    {
+      "run": "chaos game day",
+      "rep": 3,
+      "rows_in": 120000,
+      "distinct_in_object_store": 120000,
+      "distinct_in_dfs": 120000,
+      "rows_lost": 0,
+      "objects_object_store": 566,
+      "objects_dfs": 566,
+      "sender_s": 2.5,
+      "complete_s": 19.8,
+      "failures_injected": 4,
+      "dfs_datanodes_alive_end": 2,
+      "dfs_under_replicated_end": 0,
+      "dfs_re_replications": 23,
+      "archiver_write_errors_last_life": 0,
+      "dfs_write_retries_last_life": 116,
+      "archiver_last_error": null
+    }
+  ],
+  "summary": {
+    "control (no failures)": {
+      "runs": 3,
+      "rows_lost_total": 0,
+      "complete_s_mean": 17.3,
+      "under_replicated_end_max": 0
+    },
+    "chaos game day": {
+      "runs": 3,
+      "rows_lost_total": 0,
+      "complete_s_mean": 20.7,
+      "under_replicated_end_max": 0
+    }
+  },
+  "events": [
+    [
+      1.0,
+      "kill datanode dn1"
+    ],
+    [
+      2.5,
+      "kill Bully leader core"
+    ],
+    [
+      4.0,
+      "kill archiver"
+    ],
+    [
+      5.0,
+      "restart archiver"
+    ],
+    [
+      7.0,
+      "kill datanode dn2"
+    ],
+    [
+      9.0,
+      "restart dead core"
+    ]
+  ]
+}

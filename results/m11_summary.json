@@ -166,8 +166,8 @@
     {
       "mode": "strong",
       "operation": "read, local hit",
-      "mean_ms": 1.84,
-      "p95_ms": 2.29,
+      "mean_ms": 1.59,
+      "p95_ms": 2.0,
       "messages_per_op": 0.87,
       "invalidations_per_op": 0.0,
       "updates_per_op": 0.0
@@ -175,8 +175,8 @@
     {
       "mode": "strong",
       "operation": "read, miss (fetch via home)",
-      "mean_ms": 5.82,
-      "p95_ms": 8.25,
+      "mean_ms": 4.13,
+      "p95_ms": 5.73,
       "messages_per_op": 2.23,
       "invalidations_per_op": 0.0,
       "updates_per_op": 0.0
@@ -184,8 +184,8 @@
     {
       "mode": "strong",
       "operation": "write with 0 remote sharer(s)",
-      "mean_ms": 1.65,
-      "p95_ms": 1.94,
+      "mean_ms": 1.66,
+      "p95_ms": 1.86,
       "messages_per_op": 0.73,
       "invalidations_per_op": 0.0,
       "updates_per_op": 0.0
@@ -193,8 +193,8 @@
     {
       "mode": "strong",
       "operation": "write with 1 remote sharer(s)",
-      "mean_ms": 5.13,
-      "p95_ms": 6.85,
+      "mean_ms": 4.31,
+      "p95_ms": 5.73,
       "messages_per_op": 3.83,
       "invalidations_per_op": 1.0,
       "updates_per_op": 0.0
@@ -202,8 +202,8 @@
     {
       "mode": "strong",
       "operation": "write with 2 remote sharer(s)",
-      "mean_ms": 6.23,
-      "p95_ms": 8.25,
+      "mean_ms": 5.82,
+      "p95_ms": 8.32,
       "messages_per_op": 5.23,
       "invalidations_per_op": 2.0,
       "updates_per_op": 0.0
@@ -211,8 +211,8 @@
     {
       "mode": "strong",
       "operation": "write with 3 remote sharer(s)",
-      "mean_ms": 7.31,
-      "p95_ms": 8.11,
+      "mean_ms": 6.69,
+      "p95_ms": 7.92,
       "messages_per_op": 6.73,
       "invalidations_per_op": 3.0,
       "updates_per_op": 0.0
@@ -232,30 +232,30 @@
     {
       "mode": "strong",
       "operation": "time until every node sees a new value (20 trials)",
-      "mean_ms": 11.29,
-      "p95_ms": 12.72
+      "mean_ms": 9.59,
+      "p95_ms": 11.09
     },
     {
       "mode": "strong",
       "operation": "workload 95% read / 5% write, 4 clients",
-      "mean_ms": 4.97,
-      "p95_ms": 13.83,
+      "mean_ms": 4.38,
+      "p95_ms": 12.19,
       "messages_per_op": 0.29,
-      "throughput_ops_s": 803.0
+      "throughput_ops_s": 911.0
     },
     {
       "mode": "strong",
       "operation": "workload 50% read / 50% write, 4 clients",
-      "mean_ms": 8.31,
-      "p95_ms": 16.58,
-      "messages_per_op": 1.11,
-      "throughput_ops_s": 480.0
+      "mean_ms": 7.23,
+      "p95_ms": 14.45,
+      "messages_per_op": 1.1,
+      "throughput_ops_s": 552.0
     },
     {
       "mode": "eventual",
       "operation": "read, local hit",
-      "mean_ms": 2.78,
-      "p95_ms": 4.28,
+      "mean_ms": 2.39,
+      "p95_ms": 3.83,
       "messages_per_op": 3.0,
       "invalidations_per_op": 0.0,
       "updates_per_op": 3.0
@@ -263,17 +263,17 @@
     {
       "mode": "eventual",
       "operation": "read, miss (fetch via home)",
-      "mean_ms": 2.98,
-      "p95_ms": 5.64,
-      "messages_per_op": 3.23,
+      "mean_ms": 3.01,
+      "p95_ms": 7.24,
+      "messages_per_op": 3.2,
       "invalidations_per_op": 0.0,
       "updates_per_op": 3.0
     },
     {
       "mode": "eventual",
       "operation": "write with 0 remote sharer(s)",
-      "mean_ms": 5.27,
-      "p95_ms": 8.62,
+      "mean_ms": 4.73,
+      "p95_ms": 6.99,
       "messages_per_op": 6.0,
       "invalidations_per_op": 0.0,
       "updates_per_op": 6.0
@@ -281,27 +281,27 @@
     {
       "mode": "eventual",
       "operation": "write with 1 remote sharer(s)",
-      "mean_ms": 3.92,
-      "p95_ms": 5.27,
-      "messages_per_op": 6.13,
+      "mean_ms": 3.79,
+      "p95_ms": 5.0,
+      "messages_per_op": 6.03,
       "invalidations_per_op": 0.0,
       "updates_per_op": 6.0
     },
     {
       "mode": "eventual",
       "operation": "write with 2 remote sharer(s)",
-      "mean_ms": 4.31,
-      "p95_ms": 5.87,
-      "messages_per_op": 6.1,
+      "mean_ms": 3.53,
+      "p95_ms": 4.72,
+      "messages_per_op": 6.07,
       "invalidations_per_op": 0.0,
       "updates_per_op": 6.0
     },
     {
       "mode": "eventual",
       "operation": "write with 3 remote sharer(s)",
-      "mean_ms": 4.16,
-      "p95_ms": 5.52,
-      "messages_per_op": 6.03,
+      "mean_ms": 3.62,
+      "p95_ms": 4.81,
+      "messages_per_op": 6.17,
       "invalidations_per_op": 0.0,
       "updates_per_op": 6.0
     },
@@ -313,41 +313,41 @@
       "messages_per_op": null,
       "invalidations_per_op": null,
       "updates_per_op": null,
-      "stale_reads": 60,
+      "stale_reads": 46,
       "reads": 600,
-      "stale_pct": 10.0
+      "stale_pct": 7.7
     },
     {
       "mode": "eventual",
       "operation": "time until every node sees a new value (20 trials)",
-      "mean_ms": 6.16,
-      "p95_ms": 9.04
+      "mean_ms": 5.28,
+      "p95_ms": 7.6
     },
     {
       "mode": "eventual",
       "operation": "workload 95% read / 5% write, 4 clients",
-      "mean_ms": 4.26,
-      "p95_ms": 9.09,
+      "mean_ms": 4.28,
+      "p95_ms": 8.78,
       "messages_per_op": 0.18,
-      "throughput_ops_s": 938.0
+      "throughput_ops_s": 932.0
     },
     {
       "mode": "eventual",
       "operation": "workload 50% read / 50% write, 4 clients",
-      "mean_ms": 9.89,
-      "p95_ms": 21.54,
-      "messages_per_op": 1.5,
-      "throughput_ops_s": 404.0
+      "mean_ms": 8.57,
+      "p95_ms": 17.4,
+      "messages_per_op": 1.52,
+      "throughput_ops_s": 466.0
     }
   ],
   "sync": [
     {
       "update style": "plain read-modify-write",
       "increments_issued": 160,
-      "final_counter": 26,
-      "lost_updates": 134,
-      "wall_s": 0.53,
-      "messages": 184,
+      "final_counter": 39,
+      "lost_updates": 121,
+      "wall_s": 0.51,
+      "messages": 176,
       "messages_per_increment": 1.1
     },
     {
@@ -355,8 +355,8 @@
       "increments_issued": 160,
       "final_counter": 160,
       "lost_updates": 0,
-      "wall_s": 2.33,
-      "messages": 716,
+      "wall_s": 2.05,
+      "messages": 722,
       "messages_per_increment": 4.5
     },
     {
@@ -364,7 +364,7 @@
       "increments_issued": 160,
       "final_counter": 160,
       "lost_updates": 0,
-      "wall_s": 0.32,
+      "wall_s": 0.26,
       "messages": 121,
       "messages_per_increment": 0.8
     }

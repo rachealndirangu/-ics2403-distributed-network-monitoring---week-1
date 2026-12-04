@@ -1,0 +1,23 @@
+// ===================================================================================================
+// DAX measures for PAGE 2. Tables: 'chaos_timeline', 'retry_storm', 'erasure', 'causal' (see queries_m11_m12.pq).
+// ===================================================================================================
+
+// ---------------- chaos game day ----------------
+Archived % of Log        = AVERAGE ( chaos_timeline[archived_pct_of_log] )
+Datanodes Alive          = AVERAGE ( chaos_timeline[datanodes_alive] )
+Under-replicated Chunks  = MAX ( chaos_timeline[under_replicated_chunks] )
+
+// ---------------- retry storm ----------------
+Successful Calls per s   = AVERAGE ( retry_storm[goodput_per_s] )
+Attempts per s           = AVERAGE ( retry_storm[attempts_per_s] )
+Retry Amplification      = DIVIDE ( SUM ( retry_storm[attempts_per_s] ), SUM ( retry_storm[goodput_per_s] ) + SUM ( retry_storm[failed_calls_per_s] ) )
+
+// ---------------- erasure coding vs replication ----------------
+Storage Overhead (x)     = AVERAGE ( erasure[storage_overhead_x] )
+Repair Traffic (x lost)  = AVERAGE ( erasure[repair_traffic_x_lost_data] )
+Storage Saved %          = 1 - DIVIDE ( CALCULATE ( [Storage Overhead (x)], CONTAINSSTRING ( erasure[scheme], "erasure" ) ),
+                                        CALCULATE ( [Storage Overhead (x)], CONTAINSSTRING ( erasure[scheme], "replication" ) ) )
+
+// ---------------- causal consistency ----------------
+Anomaly Rate %           = DIVIDE ( SUM ( causal[anomalies] ), SUM ( causal[trials] ) ) * 100
+Reply Visible After (ms) = AVERAGE ( causal[reply_visible_at_node2_ms_median] )

@@ -183,3 +183,54 @@ def test_integrated_model_reduces_wan_traffic():
     base = simulate("processor-pool", seed=5, horizon=60)
     integ = simulate("integrated", seed=5, horizon=60)
     assert integ["wan_gb"] < 0.2 * base["wan_gb"]
+
+
+# ---- Milestone 11/12 extensions -------------------------------------------------------------------------------------
+def test_erasure_code_decodes_from_every_survivor_set():
+    import itertools
+    import os
+
+    from system.storage import erasure
+    for k, m in ((3, 2), (4, 2), (2, 1)):
+        data = os.urandom(k * 4096 - 17)
+        shards = erasure.make_shards(data, k, m, 4096)
+        for keep in itertools.combinations(range(k + m), k):          # EVERY choice of k surviving shards must rebuild the data
+            got = b"".join(erasure.decode({i: shards[i] for i in keep}, k, m))
+            assert got[:len(data)] == data
+
+
+def test_erasure_code_needs_k_shards():
+    import pytest
+
+    from system.storage import erasure
+    shards = erasure.make_shards(b"x" * 300, 3, 2, 100)
+    with pytest.raises(ValueError):
+        erasure.decode({0: shards[0], 4: shards[4]}, 3, 2)
+
+
+def test_retry_budget_bounds_amplification():
+    from system.rpc.retry import make
+    p = make("backoff+jitter+budget", seed=1)
+    retries = 0
+    for _ in range(1000):                                              # 1000 calls that ALL fail and ask to retry up to 4 times each
+        p.on_call()
+        for n in range(1, 5):
+            retries += p.delay(n) is not None
+    assert retries <= 0.1 * 1000 + 10 + 1                              # ~10 % of the volume plus the initial bucket
+    assert make("immediate").delay(1) == 0.0 and make("none").delay(1) is None
+
+
+def test_consumer_rewind_rereads_a_batch_that_was_not_stored(tmp_path):
+    """Regression test for the bug found by the chaos game day: a failed batch must be re-read, never skipped."""
+    bus = LocalBus(str(tmp_path))
+    bus.ensure_topic("t", 1)
+    prod = bus.producer()
+    for i in range(5):
+        prod.send("t", f"k{i}", {"i": i})
+    cons = bus.consumer("t", "g")
+    first = [r.value["i"] for r in cons.poll(10, 0.2)]
+    cons.rewind()                                                       # the write failed: forget the poll
+    again = [r.value["i"] for r in cons.poll(10, 0.2)]
+    assert first == again == [0, 1, 2, 3, 4]
+    cons.commit()
+    assert cons.poll(10, 0.1) == []                                     # after a commit nothing is re-delivered

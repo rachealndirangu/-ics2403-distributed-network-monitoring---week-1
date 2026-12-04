@@ -346,3 +346,38 @@ Heartbeat traffic is linear in N (measured within 4 % of theory). Election cost 
 * **Statistics:** n = 2–3 per cell; CIs are wide (see `results/m12_capstone_summary.csv`); several differences (e.g. nodes sweep, CPU sweep) are inside the noise and are described as such.
 * **CPU readings** during crash trials are unreliable (restarting processes); memory-cap results are for address-space limits, not cgroup limits.
 * Rows are "lost" in a trial only if not stored by the trial's deadline (90 s); the experiment does not establish eventual loss.
+
+## Extensions (added after the first results)
+
+### E3 — Erasure coding against replication
+`system/storage/erasure.py` (Reed-Solomon over GF(256) with a Cauchy parity matrix), `system/storage/ec_client.py` (stripes of 3 data + 2 parity shards of 256 KB on 5 different datanodes; degraded reads decode; repair reads 3 surviving shards), `system/experiments/m12_erasure.py`. 12 MB file, 6 datanodes (a stripe uses 5, the sixth is a spare to rebuild onto), 3 repetitions per scheme.
+
+| measure | replication R=3 | erasure RS(3,2) |
+|---|---|---|
+| disk per byte stored | 3.00x (36.0 MB) | 1.67x (20.0 MB) |
+| write speed | 39.2 MB/s | 36.1 MB/s |
+| read speed, all nodes up | 146.7 MB/s | 80.4 MB/s |
+| read speed, 1 and 2 nodes down | 147.3 and 137.9 MB/s | 82.9 and 79.1 MB/s |
+| reads correct with 1 and 2 nodes down | all runs | all runs |
+| data lost with 3 of 6 nodes down (average over all sets) | 5.0 % | 50.0 % |
+| repair traffic per byte lost | 1.0x (6.0 MB) | 4.0x (14.0 MB) |
+| seconds from kill to fully healthy | 2.84 | 2.28 |
+| survives a second failure after repair | yes | yes |
+
+Hypotheses: storage 1.67 against 3.00 **confirmed**; repair traffic about 4x **confirmed**; "writes no slower, decoding cheap" **partly confirmed** (writes 8 % slower, healthy reads 45 % slower; encoding 12 MB took about 20 ms and a degraded read decoded in 17 to 22 ms, so the cost is fetching small shards one at a time, in line with the 256 KB chunk read speed measured above); with 3 failures both lose data, erasure coding far more (50 % against 5 %) **confirmed**. Repair was started by a client call, not automatically by the namenode.
+
+### E4 — Chaos game day
+`system/experiments/m12_chaos.py`. All 120,000 rows flow edge to core to archiver to file system (4 datanodes, R=3) and object store. SIGKILL at 1.0 s a datanode, 2.5 s the Bully leader core, 4.0 s the archiver (restarted at 5.0 s), 7.0 s a second datanode; at 9.0 s the dead core restarts. Success = distinct record ids in both stores.
+
+| run | rows lost (3 runs) | mean completion | chunk re-replications | write failovers in the last archiver life |
+|---|---|---|---|---|
+| control | 0, 0, 0 | 17.3 s | 0 | 0 |
+| chaos | 0, 0, 0 | 20.7 s (19.8 to 22.1) | 11, 23, 23 | 133, 119, 116 |
+
+At the end 2 of 4 datanodes were alive and no chunk was below min(3, live nodes).
+
+**The first attempt lost 41,893 of 120,000 rows** (both stores held 78,107; raw results in `results/m12_chaos_before_fix_*`). Cause: the archiver advanced its read position when it fetched a batch; a write to a datanode killed less than 3 s earlier (the namenode still listed it alive) failed, the batch was skipped and the next commit went past it. Fix 1: the consumer `rewind()`s to the last committed position after a failed write (0 lost, but 24.4 s and 3 write errors; `results/m12_chaos_rewind_only_*`). Fix 2: `DfsClient.put` retries each chunk up to 3 times and asks the namenode to allocate again with the failing node excluded. Regression test: `test_consumer_rewind_rereads_a_batch_that_was_not_stored`.
+
+Limits: the rows are sent in under 3 s, so the first kills overlap core processing and the later ones hit the archive phase; four crashes only, all SIGKILL; no partitions, slow disks or full disks. The Kafka path is written but was not run here (no Docker); the runs use the file-backed log with the same interface.
+
+Live demo: `python -m system.scripts.demo_m11_m12 erasure` and `... chaos`.

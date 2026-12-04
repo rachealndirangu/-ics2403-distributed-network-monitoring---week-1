@@ -74,7 +74,12 @@ class KafkaProducerWrapper:
 
 class KafkaConsumerWrapper:
     def __init__(self, bootstrap, topic, group, **extra):
+        self._args = (bootstrap, topic, group, extra)
+        self._build()
+
+    def _build(self):
         from confluent_kafka import Consumer
+        bootstrap, topic, group, extra = self._args
         conf = {
             "bootstrap.servers": bootstrap, "group.id": group, "enable.auto.commit": False,
             "auto.offset.reset": "earliest", "session.timeout.ms": 10000,
@@ -82,6 +87,11 @@ class KafkaConsumerWrapper:
         conf.update(extra)
         self._c = Consumer(conf)
         self._c.subscribe([topic])
+
+    def rewind(self):
+        """Forget everything polled since the last commit: a new consumer in the same group resumes at the committed offsets."""
+        self._c.close()
+        self._build()
 
     def poll(self, max_records=500, timeout=1.0):
         out = []
@@ -211,6 +221,10 @@ class LocalConsumer:
     def commit(self):
         self.bus._write_offsets(self.topic, self.group, self.uncommitted)
         self.pos = dict(self.uncommitted)
+
+    def rewind(self):
+        """Forget everything polled since the last commit: the next poll re-reads from the committed position (at-least-once)."""
+        self.uncommitted = dict(self.pos)
 
     def close(self):
         pass

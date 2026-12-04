@@ -1,0 +1,7 @@
+run,rep,rows_in,distinct_in_object_store,distinct_in_dfs,rows_lost,objects_object_store,objects_dfs,sender_s,complete_s,failures_injected,dfs_datanodes_alive_end,dfs_under_replicated_end,dfs_re_replications,archiver_write_errors_last_life,dfs_write_retries_last_life,archiver_last_error
+control (no failures),1,120000,120000,120000,0,515,515,2.3,16.5,0,4,0,0,0,0,
+control (no failures),2,120000,120000,120000,0,523,523,2.7,17.7,0,4,0,0,0,0,
+control (no failures),3,120000,120000,120000,0,526,526,2.4,17.6,0,4,0,0,0,0,
+chaos game day,1,120000,120000,120000,0,597,597,2.8,22.1,4,2,0,11,0,133,
+chaos game day,2,120000,120000,120000,0,556,556,2.4,20.1,4,2,0,23,0,119,
+chaos game day,3,120000,120000,120000,0,566,566,2.5,19.8,4,2,0,23,0,116,

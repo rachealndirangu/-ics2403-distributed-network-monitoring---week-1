@@ -1,0 +1,7 @@
+scheme,rep,bytes_held_by_dead_node_mb,seconds_until_detected,seconds_until_fully_replicated,network_mb_moved,traffic_x_lost_data,final_read_correct,read_after_repair_and_second_failure_correct,repair_seconds_after_detect,shards_rebuilt
+replication,1,6.0,2.23,2.84,6.0,1.0,True,True,,
+replication,2,6.0,2.23,2.84,6.0,1.0,True,True,,
+replication,3,6.0,2.03,2.84,6.0,1.0,True,True,,
+erasure,1,3.5,2.23,2.42,14.0,4.0,True,True,0.19,14
+erasure,2,3.5,2.03,2.21,14.0,4.0,True,True,0.183,14
+erasure,3,3.5,2.03,2.21,14.0,4.0,True,True,0.185,14

@@ -1,0 +1,11 @@
+run,rep,t_s,event
+control (no failures),1,2.34,"all 120,000 rows sent"
+control (no failures),1,16.95,verification finished
+chaos game day,1,1.04,kill datanode dn1
+chaos game day,1,2.31,"all 120,000 rows sent"
+chaos game day,1,2.52,kill Bully leader core (core3)
+chaos game day,1,4.01,kill archiver
+chaos game day,1,5.02,restart archiver
+chaos game day,1,7.02,kill datanode dn2
+chaos game day,1,9.02,restart dead core (core3)
+chaos game day,1,24.39,verification finished

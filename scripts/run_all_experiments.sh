@@ -15,5 +15,10 @@ python3 -m system.experiments.m12_analyze
 python3 -u -m system.experiments.m12_coordination        # coordination overhead (3.5 min)
 python3 -m system.experiments.m12_tables                 # results/m12_tables.md (the tables quoted in docs/)
 python3 powerbi/make_preview.py
+python3 -u -m system.experiments.m11_retry_storm 3      # retry storms (12 runs of about 80 s)
+python3 -u -m system.experiments.m11_causal 150          # causal consistency
+python3 -u -m system.experiments.m12_erasure             # erasure coding against replication
+python3 -u -m system.experiments.m12_chaos 3             # chaos game day on all 120,000 rows
+python3 powerbi/make_preview_m11_m12.py                  # Power BI page 2 reference charts
 python3 -u -m system.scripts.demo_failure                # Part E live demo: kill the leader, show detection/recovery/restoration (25 s)
 python3 -m pytest tests -q                              # unit + integration tests (about 3 minutes)

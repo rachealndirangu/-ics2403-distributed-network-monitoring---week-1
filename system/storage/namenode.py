@@ -6,7 +6,7 @@ Holds METADATA only:  file -> ordered chunks -> the datanodes that store each ch
   - placement: the least-used live datanodes
   - liveness: datanodes heartbeat with a block report; silent for DEAD_AFTER_S => dead
   - self-healing: a monitor loop finds under-replicated chunks and orders a surviving replica holder's peer to copy it
-  POST /allocate {path, n_chunks, replication?} -> [{chunk_id, datanodes:[{name,url}]}]
+  POST /allocate {path, n_chunks, replication?, exclude?:[names]} -> [{chunk_id, datanodes:[{name,url}]}]
   POST /commit   {path, chunks:[{chunk_id,size,checksum}]}      GET /locate?path=  GET /ls?prefix=   DELETE /file?path=
   POST /heartbeat {name,url,used,chunks:[...]}     GET /status
 Env: PORT, REPLICATION (3), DEAD_AFTER_S (4), META_DIR
@@ -75,6 +75,8 @@ def allocate():
     rep = d.get("replication", REPLICATION)
     with lock:
         live = alive()
+        for bad in d.get("exclude", []):                   # nodes the client just failed to reach: they may still look alive for DEAD_AFTER_S
+            live.pop(bad, None)
         if len(live) < 1:
             return jsonify({"error": "no live datanodes"}), 503
         rep = min(rep, len(live))

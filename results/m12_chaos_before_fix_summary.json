@@ -1,0 +1,80 @@
+{
+  "runs": [
+    {
+      "run": "control (no failures)",
+      "rep": 1,
+      "rows_in": 120000,
+      "distinct_in_object_store": 120000,
+      "distinct_in_dfs": 120000,
+      "rows_lost": 0,
+      "objects_object_store": 525,
+      "objects_dfs": 525,
+      "sender_s": 2.4,
+      "complete_s": 16.2,
+      "failures_injected": 0,
+      "dfs_datanodes_alive_end": 4,
+      "dfs_under_replicated_end": 0,
+      "dfs_re_replications": 0,
+      "archiver_write_errors_last_life": 0,
+      "archiver_last_error": null
+    },
+    {
+      "run": "chaos game day",
+      "rep": 1,
+      "rows_in": 120000,
+      "distinct_in_object_store": 78107,
+      "distinct_in_dfs": 78107,
+      "rows_lost": 41893,
+      "objects_object_store": 334,
+      "objects_dfs": 334,
+      "sender_s": 2.0,
+      "complete_s": 303.5,
+      "failures_injected": 4,
+      "dfs_datanodes_alive_end": 2,
+      "dfs_under_replicated_end": 0,
+      "dfs_re_replications": 15,
+      "archiver_write_errors_last_life": 3,
+      "archiver_last_error": "ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=29002): Max retries exceeded with url: /chunk/8f974fde8d2345669a2be6ff1e138d39 (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=29002): Failed to establish a new connection: [Errno 111] Connection refused\"))"
+    }
+  ],
+  "summary": {
+    "control (no failures)": {
+      "runs": 1,
+      "rows_lost_total": 0,
+      "complete_s_mean": 16.2,
+      "under_replicated_end_max": 0
+    },
+    "chaos game day": {
+      "runs": 1,
+      "rows_lost_total": 41893,
+      "complete_s_mean": 303.5,
+      "under_replicated_end_max": 0
+    }
+  },
+  "events": [
+    [
+      1.0,
+      "kill datanode dn1"
+    ],
+    [
+      2.5,
+      "kill Bully leader core"
+    ],
+    [
+      4.0,
+      "kill archiver"
+    ],
+    [
+      5.0,
+      "restart archiver"
+    ],
+    [
+      7.0,
+      "kill datanode dn2"
+    ],
+    [
+      9.0,
+      "restart dead core"
+    ]
+  ]
+}

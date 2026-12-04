@@ -98,6 +98,7 @@ def consume():
         except Exception as e:
             stats["write_errors"] += 1
             stats["last_error"] = f"{type(e).__name__}: {e}"
+            cons.rewind()                              # the batch was NOT stored: read it again, never skip past it (found by the chaos game day)
             time.sleep(1)
 
 
@@ -127,7 +128,7 @@ def verify():
 
 @app.route("/stats")
 def get_stats():
-    return jsonify({**stats, "storage": STORAGE, "write_ms": summarize(write_ms)})
+    return jsonify({**stats, "storage": STORAGE, "write_ms": summarize(write_ms), "dfs_write_retries": dfs.stats["write_retries"] if dfs else 0})
 
 
 @app.route("/health")

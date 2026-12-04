@@ -43,6 +43,13 @@ bash scripts/run_all_experiments.sh             # every experiment, ≈ 2.5–3 
 ## Headline results (single 2-vCPU host, loopback; bandwidth, CPU, memory and failures are emulated)
 * **Improvement** (adaptive site-affine coalescing + zlib on the edge→core link): bytes on the link 44.5 → 6.1 MB (7.3×); time to deliver 120,000 rows is 3.6–5.9× shorter than the flat baseline at ≤ 25 Mbit/s (crossover ≈ 130 Mbit/s).
 * **Availability** at 6 / 12 / 20 crashes per minute: flat baseline 84.8 / 77.6 / 63.7 %, tiered system 100 %; no rows lost in any system.
+
+### Extensions for Milestones 11 and 12
+* **Retry storm:** with 120 requests/s against a server that loses half its capacity for 4 s, immediate retries and backoff+jitter never recovered (0/3; 3.8–3.9 attempts per call, 61 % of calls failed); backoff+jitter with a retry budget recovered in 4.0 s (3/3, 1.02 attempts per call).
+* **Causal consistency:** under one 40 ms slow link the eventual mode showed the reply before the question in 150/150 trials; causal and strong 0/150. Causal reads stay local (1.7 ms against 2.9 ms).
+* **Erasure coding RS(3,2) against 3 copies:** 1.67x against 3.00x storage; healthy read 80 against 147 MB/s; repair traffic 4x; with 3 of 6 nodes down both lose data (50 % against 5 %).
+* **Chaos game day:** 4 kills and 2 restarts while 120,000 rows flow end to end: 0 rows lost in 3/3 runs (control 17.3 s, chaos 20.7 s). The first attempt lost 41,893 rows; the cause and fixes are in `docs/milestones/12-capstone.md`.
+* Live demo: `python -m system.scripts.demo_m11_m12 all` (or `causal`, `retry`, `erasure`, `chaos`); saved tables: `python -m system.scripts.show_m11_m12`. Power BI page 2: `powerbi/queries_m11_m12.pq`, `measures_m11_m12.dax`, `preview/page2_*.png`.
 * **Failover:** leader crash detected in ≈ 0.8 s, new leader resumes from the committed offset, 120,000 of 120,000 rows stored.
 * **Negative results, kept:** on an unconstrained link the baseline is ≈ 2.8× faster and uses ≈ 6× less memory; the tiered system collapses under a 256 MB address-space cap; more replicas add no throughput.
 

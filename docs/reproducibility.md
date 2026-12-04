@@ -53,6 +53,11 @@ Everything else is deterministic code; **timing is not** (see below).
 | M12 storage | `python -m system.experiments.m12_storage` | 24 MB file, chunks 256 KB–4 MB, R 1–3, 5 datanodes, dead-after 3 s (10 s in part A), 120 000-row archive run | ≈ 10 min |
 | M12 capstone | `python -m system.experiments.m12_capstone <sweeps>` | nine sweeps, centre point 60 000 rows / 4 users / 3 cores / 2 CPUs; 3 reps (bandwidth, failure rate, transport) or 2; 253 trials; ports 20 000+100·(k mod 20) | ≈ 2.5 h |
 | M12 coordination | `python -m system.experiments.m12_coordination` | N = 1, 2, 3, 5; heartbeat 0.5 s; 60 000 rows; 2 reps | 3.5 min |
+| M11 retry storm | `python -m system.experiments.m11_retry_storm 3` | 120 req/s open loop, capacity 200/s halved 6–10 s, timeout 250 ms, 4 policies × 3 runs of 32 s | ≈ 7 min |
+| M11 causal DSM | `python -m system.experiments.m11_causal 150` | 3 nodes, 40 ms slow link, 150 trials × 3 modes × 2 link settings; ports below 32768 | ≈ 3 min |
+| M12 erasure | `python -m system.experiments.m12_erasure` | 12 MB file, RS(3,2) 256 KB shards against R=3, 6 datanodes, 3 reps | ≈ 5 min |
+| M12 chaos | `python -m system.experiments.m12_chaos 3` | 120,000 rows, 4 kills and 2 restarts, 3 runs plus control | ≈ 4 min |
+| Page 2 preview | `powerbi/make_preview_m11_m12.py` | reads the four result files | seconds |
 | Analysis | `m12_analyze`, `m12_tables`, `powerbi/make_preview.py` | — | seconds |
 | Tests | `python -m pytest tests -q` | 26 tests (unit + integration; they start real processes on ports 23 000+) | ≈ 3 min |
 

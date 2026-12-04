@@ -1,0 +1,41 @@
+warning: in the working copy of 'system/common/bus.py', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/system/common/bus.py b/system/common/bus.py[m
+[1mindex 1d86586..c740204 100644[m
+[1m--- a/system/common/bus.py[m
+[1m+++ b/system/common/bus.py[m
+[36m@@ -74,7 +74,12 @@[m [mclass KafkaProducerWrapper:[m
+ [m
+ class KafkaConsumerWrapper:[m
+     def __init__(self, bootstrap, topic, group, **extra):[m
+[32m+[m[32m        self._args = (bootstrap, topic, group, extra)[m
+[32m+[m[32m        self._build()[m
+[32m+[m
+[32m+[m[32m    def _build(self):[m
+         from confluent_kafka import Consumer[m
+[32m+[m[32m        bootstrap, topic, group, extra = self._args[m
+         conf = {[m
+             "bootstrap.servers": bootstrap, "group.id": group, "enable.auto.commit": False,[m
+             "auto.offset.reset": "earliest", "session.timeout.ms": 10000,[m
+[36m@@ -83,6 +88,11 @@[m [mclass KafkaConsumerWrapper:[m
+         self._c = Consumer(conf)[m
+         self._c.subscribe([topic])[m
+ [m
+[32m+[m[32m    def rewind(self):[m
+[32m+[m[32m        """Forget everything polled since the last commit: a new consumer in the same group resumes at the committed offsets."""[m
+[32m+[m[32m        self._c.close()[m
+[32m+[m[32m        self._build()[m
+[32m+[m
+     def poll(self, max_records=500, timeout=1.0):[m
+         out = [][m
+         for m in self._c.consume(num_messages=max_records, timeout=timeout):[m
+[36m@@ -212,6 +222,10 @@[m [mclass LocalConsumer:[m
+         self.bus._write_offsets(self.topic, self.group, self.uncommitted)[m
+         self.pos = dict(self.uncommitted)[m
+ [m
+[32m+[m[32m    def rewind(self):[m
+[32m+[m[32m        """Forget everything polled since the last commit: the next poll re-reads from the committed position (at-least-once)."""[m
+[32m+[m[32m        self.uncommitted = dict(self.pos)[m
+[32m+[m
+     def close(self):[m
+         pass[m
+ [m

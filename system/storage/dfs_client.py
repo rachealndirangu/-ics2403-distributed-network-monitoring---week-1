@@ -8,7 +8,8 @@ class DfsClient:
     def __init__(self, namenode_url, chunk_size=1 << 20, replication=None):
         self.nn, self.chunk_size, self.replication = namenode_url.rstrip("/"), chunk_size, replication
         self.s = requests.Session()
-        self.stats = {"bytes_written": 0, "bytes_read": 0, "failovers": 0, "checksum_errors": 0, "chunk_writes": 0}
+        self.write_retries = 3
+        self.stats = {"bytes_written": 0, "bytes_read": 0, "failovers": 0, "checksum_errors": 0, "chunk_writes": 0, "write_retries": 0}
 
     def put(self, path, data):
         parts = [data[i:i + self.chunk_size] for i in range(0, len(data), self.chunk_size)] or [b""]
@@ -19,11 +20,24 @@ class DfsClient:
         alloc.raise_for_status()
         meta = []
         for part, a in zip(parts, alloc.json()["chunks"]):
-            dns = a["datanodes"]
             sha = hashlib.sha256(part).hexdigest()
-            r = self.s.put(dns[0]["url"] + f"/chunk/{a['chunk_id']}", data=part, timeout=15,
-                           headers={"X-Checksum": sha, "X-Forward": ",".join(d["url"] for d in dns[1:])})
-            r.raise_for_status()
+            exclude = []
+            for attempt in range(self.write_retries + 1):        # write failover: a datanode that just crashed still looks alive to the namenode for a few seconds
+                dns = a["datanodes"]
+                try:
+                    r = self.s.put(dns[0]["url"] + f"/chunk/{a['chunk_id']}", data=part, timeout=15,
+                                   headers={"X-Checksum": sha, "X-Forward": ",".join(d["url"] for d in dns[1:])})
+                    if r.status_code == 200:
+                        break
+                    exclude += [d["name"] for d in dns[1:]] or [dns[0]["name"]]     # a downstream node failed in the pipeline
+                except requests.RequestException:
+                    exclude.append(dns[0]["name"])                                # could not even reach the first node
+                if attempt == self.write_retries:
+                    raise IOError(f"could not write a chunk of {path} after {attempt + 1} attempts")
+                self.stats["write_retries"] += 1
+                again = self.s.post(self.nn + "/allocate", json={**body, "n_chunks": 1, "exclude": exclude}, timeout=5)
+                again.raise_for_status()
+                a = again.json()["chunks"][0]
             self.stats["chunk_writes"] += 1
             self.stats["bytes_written"] += len(part)
             meta.append({"chunk_id": a["chunk_id"], "size": len(part), "checksum": sha, "holders": [d["name"] for d in dns], "want": len(dns)})

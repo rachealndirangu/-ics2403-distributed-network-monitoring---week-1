@@ -1,0 +1,90 @@
+{
+  "trials": 150,
+  "slow_ms": 40,
+  "rows": [
+    {
+      "mode": "eventual",
+      "link": "node0->node2 slowed by 40 ms",
+      "trials": 150,
+      "anomalies": 150,
+      "anomaly_pct": 100.0,
+      "write_ms_mean": 3.35,
+      "read_ms_mean": 3.14,
+      "reply_visible_at_node2_ms_median": 2.2,
+      "reply_visible_at_node2_ms_p95": 5.4,
+      "messages_per_trial": 4.9,
+      "updates_held_back": 0,
+      "trials_timed_out": 0
+    },
+    {
+      "mode": "causal",
+      "link": "node0->node2 slowed by 40 ms",
+      "trials": 150,
+      "anomalies": 0,
+      "anomaly_pct": 0.0,
+      "write_ms_mean": 3.92,
+      "read_ms_mean": 1.74,
+      "reply_visible_at_node2_ms_median": 37.4,
+      "reply_visible_at_node2_ms_p95": 40.2,
+      "messages_per_trial": 4.8,
+      "updates_held_back": 150,
+      "trials_timed_out": 0
+    },
+    {
+      "mode": "strong",
+      "link": "node0->node2 slowed by 40 ms",
+      "trials": 150,
+      "anomalies": 0,
+      "anomaly_pct": 0.0,
+      "write_ms_mean": 2.95,
+      "read_ms_mean": 2.94,
+      "reply_visible_at_node2_ms_median": 4.0,
+      "reply_visible_at_node2_ms_p95": 6.0,
+      "messages_per_trial": 4.7,
+      "updates_held_back": 0,
+      "trials_timed_out": 0
+    },
+    {
+      "mode": "eventual",
+      "link": "all links equally fast",
+      "trials": 150,
+      "anomalies": 0,
+      "anomaly_pct": 0.0,
+      "write_ms_mean": 2.96,
+      "read_ms_mean": 1.58,
+      "reply_visible_at_node2_ms_median": 2.3,
+      "reply_visible_at_node2_ms_p95": 5.1,
+      "messages_per_trial": 4.3,
+      "updates_held_back": 0,
+      "trials_timed_out": 0
+    },
+    {
+      "mode": "causal",
+      "link": "all links equally fast",
+      "trials": 150,
+      "anomalies": 0,
+      "anomaly_pct": 0.0,
+      "write_ms_mean": 3.24,
+      "read_ms_mean": 1.66,
+      "reply_visible_at_node2_ms_median": 2.4,
+      "reply_visible_at_node2_ms_p95": 5.4,
+      "messages_per_trial": 4.3,
+      "updates_held_back": 0,
+      "trials_timed_out": 0
+    },
+    {
+      "mode": "strong",
+      "link": "all links equally fast",
+      "trials": 150,
+      "anomalies": 0,
+      "anomaly_pct": 0.0,
+      "write_ms_mean": 3.01,
+      "read_ms_mean": 3.01,
+      "reply_visible_at_node2_ms_median": 4.1,
+      "reply_visible_at_node2_ms_p95": 6.2,
+      "messages_per_trial": 4.7,
+      "updates_held_back": 0,
+      "trials_timed_out": 0
+    }
+  ]
+}

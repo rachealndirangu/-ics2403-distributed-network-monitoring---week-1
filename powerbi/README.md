@@ -33,3 +33,22 @@ matplotlib from the same files, so you can check your Power BI visuals against t
 ## Checking your result
 Compare each visual with `powerbi/preview/chart_N_*.png`. Totals to check on the telemetry page:
 `[Rows]` = 120,000, `[Sites Reporting]` = 24, `[Anomaly Rows]` and `[Anomaly Rate %]` as printed in `powerbi/preview/numbers.txt`.
+
+---
+
+# Page 2: "Resilience and consistency" (Milestone 11 and 12 extensions)
+
+Same method as page 1: the recipe below builds a second report page from CSV files in `results/`, and `preview/page2_*.png` show what each visual must look like
+(drawn with matplotlib from the same files by `python powerbi/make_preview_m11_m12.py`). The `.pbix` still has to be assembled in Power BI Desktop.
+
+1. Paste the four queries of `queries_m11_m12.pq` (names `chaos_timeline`, `retry_storm`, `erasure`, `causal`) and the measures of `measures_m11_m12.dax`.
+2. Add a **second page** with four visuals:
+
+| # | Visual | Fields | What it proves |
+|---|---|---|---|
+| 1 | **Line chart** "Share of the log safely archived" | X `chaos_timeline[t_s]`, Y `[Archived % of Log]`, Legend `chaos_timeline[run]` | The chaos game day (4 crashes and 2 restarts) still ends at 100 % of the data; it only takes longer than the control run |
+| 2 | **Line chart** "Successful calls per second" | X `retry_storm[t_s]`, Y `[Successful Calls per s]`, Legend `retry_storm[policy]` | Immediate retries and plain backoff never recover from a 4 s slowdown; a retry budget does |
+| 3 | **Clustered column** "Erasure coding vs replication" | X `erasure[scheme]`, Y `[Storage Overhead (x)]` and `[Repair Traffic (x lost)]` | Same failure tolerance, 44 % less storage, 4x the repair traffic |
+| 4 | **Clustered column** "Causality anomalies" | X `causal[mode]`, Y `[Anomaly Rate %]`, Legend `causal[link_short]` | Eventual consistency shows the reply before the question; causal and strong never do |
+
+3. Check each visual against `preview/page2_chart_N_*.png` and the totals in `preview/page2_numbers.txt`.

@@ -1,0 +1,13 @@
+Chaos game day: rows lost per run = 0, 0, 0; mean completion 20.7 s vs control 17.3 s
+Retry storm  none                   recovered 3/3, goodput in the last 10 s 120.8/s (baseline 126/s), attempts per call 1.0
+Retry storm  immediate              recovered 0/3, goodput in the last 10 s 25.7/s (baseline 126/s), attempts per call 3.84
+Retry storm  backoff+jitter         recovered 0/3, goodput in the last 10 s 24.1/s (baseline 126/s), attempts per call 3.91
+Retry storm  backoff+jitter+budget  recovered 3/3, goodput in the last 10 s 120.7/s (baseline 126/s), attempts per call 1.02
+Storage      replication R=3    3.0x storage, repair traffic 1.0x, healthy after 2.84 s
+Storage      erasure RS(3,2)    1.67x storage, repair traffic 4.0x, healthy after 2.28 s
+Causal       eventual  node0->node2 slowed by 40 ms       anomalies 100.0%
+Causal       causal    node0->node2 slowed by 40 ms       anomalies 0.0%
+Causal       strong    node0->node2 slowed by 40 ms       anomalies 0.0%
+Causal       eventual  all links equally fast             anomalies 0.0%
+Causal       causal    all links equally fast             anomalies 0.0%
+Causal       strong    all links equally fast             anomalies 0.0%

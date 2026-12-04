@@ -1,0 +1,7 @@
+mode,link,trials,anomalies,anomaly_pct,write_ms_mean,read_ms_mean,reply_visible_at_node2_ms_median,reply_visible_at_node2_ms_p95,messages_per_trial,updates_held_back,trials_timed_out
+eventual,node0->node2 slowed by 40 ms,150,150,100.0,3.35,3.14,2.2,5.4,4.9,0,0
+causal,node0->node2 slowed by 40 ms,150,0,0.0,3.92,1.74,37.4,40.2,4.8,150,0
+strong,node0->node2 slowed by 40 ms,150,0,0.0,2.95,2.94,4.0,6.0,4.7,0,0
+eventual,all links equally fast,150,0,0.0,2.96,1.58,2.3,5.1,4.3,0,0
+causal,all links equally fast,150,0,0.0,3.24,1.66,2.4,5.4,4.3,0,0
+strong,all links equally fast,150,0,0.0,3.01,3.01,4.1,6.2,4.7,0,0

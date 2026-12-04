@@ -45,7 +45,7 @@ class LocalStore:
             for f in fs:
                 if f.endswith(".tmp"):
                     continue
-                k = os.path.relpath(os.path.join(d, f), self.root)
+                k = os.path.relpath(os.path.join(d, f), self.root).replace("\\", "/")
                 if k.startswith(prefix):
                     out.append(k)
         return sorted(out)
